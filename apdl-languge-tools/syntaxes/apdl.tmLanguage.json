@@ -1,0 +1,29 @@
+{
+  "scopeName": "source.apdl",
+  "patterns": [
+    {
+      "name": "comment.line.apdl",
+      "match": "!.*$"
+    },
+
+    {
+      "name": "keyword.control.slash.apdl",
+      "match": "\\/[A-Za-z0-9_]+"
+    },
+
+    {
+      "name": "keyword.control.star.apdl",
+      "match": "\\*[A-Za-z0-9_]+"
+    },
+
+    {
+      "name": "entity.name.function.apdl",
+      "match": "^[ \\t]*[A-Za-z][A-Za-z0-9_]*(?=,)"
+    },
+
+    {
+      "name": "constant.numeric.apdl",
+      "match": "\\b\\d+(\\.\\d+)?([eE][+-]?\\d+)?\\b"
+    }
+  ]  
+}
