@@ -8,6 +8,10 @@ interface CommandInfo {
     summary: string;
 }
 
+// An APDL command name, including its leading / or * if it has one
+// (e.g. /PREP7, *DO, ET). VS Code's default word pattern stops at / and *.
+const COMMAND_PATTERN = /[\/*]?[A-Za-z][A-Za-z0-9_]*/;
+
 export function registerHoverProvider(
     context: vscode.ExtensionContext
 ) {
@@ -32,7 +36,7 @@ export function registerHoverProvider(
             provideHover(document, position) {
 
                 const range =
-                    document.getWordRangeAtPosition(position);
+                    document.getWordRangeAtPosition(position, COMMAND_PATTERN);
 
                 if (!range) {
                     return undefined;

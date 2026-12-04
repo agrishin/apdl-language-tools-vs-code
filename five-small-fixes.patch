@@ -1,0 +1,236 @@
+diff --git a/apdl-language-tools-vs-code/database/commands.json b/apdl-language-tools-vs-code/database/commands.json
+index 03ac654..b0f05dd 100644
+--- a/apdl-language-tools-vs-code/database/commands.json
++++ b/apdl-language-tools-vs-code/database/commands.json
+@@ -5,7 +5,7 @@
+         "summary": "Exits the current processor."
+     },
+     {
+-        "name": "PREP7",
++        "name": "/PREP7",
+         "syntax": "/PREP7",
+         "summary": "Enters the preprocessor."
+     },
+diff --git a/apdl-language-tools-vs-code/package-lock.json b/apdl-language-tools-vs-code/package-lock.json
+index f0d5378..d0dea94 100644
+--- a/apdl-language-tools-vs-code/package-lock.json
++++ b/apdl-language-tools-vs-code/package-lock.json
+@@ -1,16 +1,16 @@
+ {
+-  "name": "apdl-languge-tools",
++  "name": "apdl-language-tools",
+   "version": "0.0.1",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+-      "name": "apdl-languge-tools",
++      "name": "apdl-language-tools",
+       "version": "0.0.1",
+       "devDependencies": {
+         "@types/mocha": "^10.0.10",
+         "@types/node": "24.x",
+-        "@types/vscode": "^1.146.0",
++        "@types/vscode": "1.85.0",
+         "@vscode/test-cli": "^0.0.15",
+         "@vscode/test-electron": "^3.0.0",
+         "eslint": "^10.5.0",
+@@ -18,7 +18,7 @@
+         "typescript-eslint": "^8.61.1"
+       },
+       "engines": {
+-        "vscode": "^1.146.0"
++        "vscode": "^1.85.0"
+       }
+     },
+     "node_modules/@bcoe/v8-coverage": {
+@@ -445,9 +445,9 @@
+       }
+     },
+     "node_modules/@types/vscode": {
+-      "version": "1.146.0",
+-      "resolved": "https://registry.npmjs.org/@types/vscode/-/vscode-1.146.0.tgz",
+-      "integrity": "sha512-OtU25faeM997QQsW+D07FN9cX06j+EEI4aQaPw/UO3HWlCM39N1W7fG8ewhdZKluut31KffyMsmDzJzgMu6t8Q==",
++      "version": "1.85.0",
++      "resolved": "https://registry.npmjs.org/@types/vscode/-/vscode-1.85.0.tgz",
++      "integrity": "sha512-CF/RBon/GXwdfmnjZj0WTUMZN5H6YITOfBCP4iEZlOtVQXuzw6t7Le7+cR+7JzdMrnlm7Mfp49Oj2TuSXIWo3g==",
+       "dev": true,
+       "license": "MIT"
+     },
+diff --git a/apdl-language-tools-vs-code/package.json b/apdl-language-tools-vs-code/package.json
+index 388bdcb..eed93c5 100644
+--- a/apdl-language-tools-vs-code/package.json
++++ b/apdl-language-tools-vs-code/package.json
+@@ -4,7 +4,7 @@
+   "description": "VS Code language support for ANSYS APDL",
+   "version": "0.0.1",
+   "engines": {
+-    "vscode": "^1.146.0"
++    "vscode": "^1.85.0"
+   },
+   "categories": [
+     "Programming Languages"
+@@ -12,12 +12,6 @@
+   "activationEvents": [],
+   "main": "./out/extension.js",
+   "contributes": {
+-    "commands": [
+-      {
+-        "command": "apdl-language-tools.helloWorld",
+-        "title": "Hello World"
+-      }
+-    ],
+     "languages": [
+       {
+           "id": "apdl",
+@@ -27,9 +21,7 @@
+           ],
+           "extensions": [
+               ".mac",
+-              ".apdl",
+-              ".inp",
+-              ".dat"
++              ".apdl"
+           ],
+           "configuration":
+               "./language/apdl-language-configuration.json"
+@@ -52,7 +44,7 @@
+     "test": "vscode-test"
+   },
+   "devDependencies": {
+-    "@types/vscode": "^1.146.0",
++    "@types/vscode": "1.85.0",
+     "@types/mocha": "^10.0.10",
+     "@types/node": "24.x",
+     "typescript-eslint": "^8.61.1",
+diff --git a/apdl-language-tools-vs-code/src/extension.ts b/apdl-language-tools-vs-code/src/extension.ts
+index 51d53d1..c155d12 100644
+--- a/apdl-language-tools-vs-code/src/extension.ts
++++ b/apdl-language-tools-vs-code/src/extension.ts
+@@ -1,28 +1,8 @@
+-// The module 'vscode' contains the VS Code extensibility API
+-// Import the module and reference it with the alias vscode in your code below
+ import * as vscode from 'vscode';
+ import { registerHoverProvider } from './hoverProvider';
+ 
+-// This method is called when your extension is activated
+-// Your extension is activated the very first time the command is executed
+ export function activate(context: vscode.ExtensionContext) {
+     registerHoverProvider(context);
+-
+-	// Use the console to output diagnostic information (console.log) and errors (console.error)
+-	// This line of code will only be executed once when your extension is activated
+-	console.log('Congratulations, your extension "apdl-language-tools-vs-code" is now active!');
+-
+-	// The command has been defined in the package.json file
+-	// Now provide the implementation of the command with registerCommand
+-	// The commandId parameter must match the command field in package.json
+-	const disposable = vscode.commands.registerCommand('apdl-language-tools-vs-code.helloWorld', () => {
+-		// The code you place here will be executed every time your command is executed
+-		// Display a message box to the user
+-		vscode.window.showInformationMessage('Hello World from APDL Tools!');
+-	});
+-
+-	context.subscriptions.push(disposable);
+ }
+ 
+-// This method is called when your extension is deactivated
+ export function deactivate() {}
+diff --git a/apdl-language-tools-vs-code/src/hoverProvider.ts b/apdl-language-tools-vs-code/src/hoverProvider.ts
+index 8f9a20f..a820761 100644
+--- a/apdl-language-tools-vs-code/src/hoverProvider.ts
++++ b/apdl-language-tools-vs-code/src/hoverProvider.ts
+@@ -8,6 +8,10 @@ interface CommandInfo {
+     summary: string;
+ }
+ 
++// An APDL command name, including its leading / or * if it has one
++// (e.g. /PREP7, *DO, ET). VS Code's default word pattern stops at / and *.
++const COMMAND_PATTERN = /[\/*]?[A-Za-z][A-Za-z0-9_]*/;
++
+ export function registerHoverProvider(
+     context: vscode.ExtensionContext
+ ) {
+@@ -32,7 +36,7 @@ export function registerHoverProvider(
+             provideHover(document, position) {
+ 
+                 const range =
+-                    document.getWordRangeAtPosition(position);
++                    document.getWordRangeAtPosition(position, COMMAND_PATTERN);
+ 
+                 if (!range) {
+                     return undefined;
+diff --git a/apdl-language-tools-vs-code/syntaxes/apdl.tmLanguage.json b/apdl-language-tools-vs-code/syntaxes/apdl.tmLanguage.json
+index 652d480..5f391dc 100644
+--- a/apdl-language-tools-vs-code/syntaxes/apdl.tmLanguage.json
++++ b/apdl-language-tools-vs-code/syntaxes/apdl.tmLanguage.json
+@@ -1,29 +1,53 @@
+ {
+   "scopeName": "source.apdl",
+   "patterns": [
+-    {
+-      "name": "comment.line.apdl",
++    { "include": "#string" },
++    { "include": "#comment" },
++    { "include": "#label" },
++    { "include": "#substitution" },
++    { "include": "#slash-command" },
++    { "include": "#star-command" },
++    { "include": "#command" },
++    { "include": "#number" }
++  ],
++  "repository": {
++    "comment": {
++      "name": "comment.line.exclamation.apdl",
+       "match": "!.*$"
+     },
+-
+-    {
++    "string": {
++      "name": "string.quoted.single.apdl",
++      "begin": "'",
++      "end": "'|$",
++      "patterns": [ { "include": "#substitution" } ]
++    },
++    "substitution": {
++      "name": "variable.other.substitution.apdl",
++      "match": "%[^%\\s']+%"
++    },
++    "label": {
++      "name": "entity.name.label.apdl",
++      "match": "^[ \\t]*:[A-Za-z][A-Za-z0-9_]*"
++    },
++    "slash-command": {
+       "name": "keyword.control.slash.apdl",
+-      "match": "\\/[A-Za-z0-9_]+"
++      "match": "/[A-Za-z0-9_]+"
+     },
+-
+-    {
++    "star-command": {
+       "name": "keyword.control.star.apdl",
+       "match": "\\*[A-Za-z0-9_]+"
+     },
+-
+-    {
+-      "name": "entity.name.function.apdl",
+-      "match": "^[ \\t]*[A-Za-z][A-Za-z0-9_]*(?=,)"
++    "command": {
++      "comment": "A word at the start of a line, or after a $ separator, followed by a comma, a comment, another $ or the end of the line. Parameter assignments (x = 1) are not matched.",
++      "match": "(?:^|(\\$))[ \\t]*([A-Za-z][A-Za-z0-9_]*)(?=[ \\t]*(?:,|!|\\$|$))",
++      "captures": {
++        "1": { "name": "punctuation.separator.command.apdl" },
++        "2": { "name": "entity.name.function.apdl" }
++      }
+     },
+-
+-    {
++    "number": {
+       "name": "constant.numeric.apdl",
+       "match": "\\b\\d+(\\.\\d+)?([eE][+-]?\\d+)?\\b"
+     }
+-  ]  
+-}
+\ No newline at end of file
++  }
++}

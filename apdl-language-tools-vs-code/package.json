@@ -4,7 +4,7 @@
   "description": "VS Code language support for ANSYS APDL",
   "version": "0.0.1",
   "engines": {
-    "vscode": "^1.146.0"
+    "vscode": "^1.85.0"
   },
   "categories": [
     "Programming Languages"
@@ -12,12 +12,6 @@
   "activationEvents": [],
   "main": "./out/extension.js",
   "contributes": {
-    "commands": [
-      {
-        "command": "apdl-language-tools.helloWorld",
-        "title": "Hello World"
-      }
-    ],
     "languages": [
       {
           "id": "apdl",
@@ -27,9 +21,7 @@
           ],
           "extensions": [
               ".mac",
-              ".apdl",
-              ".inp",
-              ".dat"
+              ".apdl"
           ],
           "configuration":
               "./language/apdl-language-configuration.json"
@@ -52,7 +44,7 @@
     "test": "vscode-test"
   },
   "devDependencies": {
-    "@types/vscode": "^1.146.0",
+    "@types/vscode": "1.85.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "24.x",
     "typescript-eslint": "^8.61.1",

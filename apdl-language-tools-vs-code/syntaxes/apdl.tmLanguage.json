@@ -1,29 +1,53 @@
 {
   "scopeName": "source.apdl",
   "patterns": [
-    {
-      "name": "comment.line.apdl",
+    { "include": "#string" },
+    { "include": "#comment" },
+    { "include": "#label" },
+    { "include": "#substitution" },
+    { "include": "#slash-command" },
+    { "include": "#star-command" },
+    { "include": "#command" },
+    { "include": "#number" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.exclamation.apdl",
       "match": "!.*$"
     },
-
-    {
-      "name": "keyword.control.slash.apdl",
-      "match": "\\/[A-Za-z0-9_]+"
+    "string": {
+      "name": "string.quoted.single.apdl",
+      "begin": "'",
+      "end": "'|$",
+      "patterns": [ { "include": "#substitution" } ]
     },
-
-    {
+    "substitution": {
+      "name": "variable.other.substitution.apdl",
+      "match": "%[^%\\s']+%"
+    },
+    "label": {
+      "name": "entity.name.label.apdl",
+      "match": "^[ \\t]*:[A-Za-z][A-Za-z0-9_]*"
+    },
+    "slash-command": {
+      "name": "keyword.control.slash.apdl",
+      "match": "/[A-Za-z0-9_]+"
+    },
+    "star-command": {
       "name": "keyword.control.star.apdl",
       "match": "\\*[A-Za-z0-9_]+"
     },
-
-    {
-      "name": "entity.name.function.apdl",
-      "match": "^[ \\t]*[A-Za-z][A-Za-z0-9_]*(?=,)"
+    "command": {
+      "comment": "A word at the start of a line, or after a $ separator, followed by a comma, a comment, another $ or the end of the line. Parameter assignments (x = 1) are not matched.",
+      "match": "(?:^|(\\$))[ \\t]*([A-Za-z][A-Za-z0-9_]*)(?=[ \\t]*(?:,|!|\\$|$))",
+      "captures": {
+        "1": { "name": "punctuation.separator.command.apdl" },
+        "2": { "name": "entity.name.function.apdl" }
+      }
     },
-
-    {
+    "number": {
       "name": "constant.numeric.apdl",
       "match": "\\b\\d+(\\.\\d+)?([eE][+-]?\\d+)?\\b"
     }
-  ]  
+  }
 }

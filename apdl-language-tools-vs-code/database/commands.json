@@ -5,7 +5,7 @@
         "summary": "Exits the current processor."
     },
     {
-        "name": "PREP7",
+        "name": "/PREP7",
         "syntax": "/PREP7",
         "summary": "Enters the preprocessor."
     },
