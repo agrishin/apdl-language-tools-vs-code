@@ -1,4 +1,3 @@
-import * as path from 'path';
 import * as vscode from 'vscode';
 import { CommandStore } from './commandStore';
 
@@ -24,8 +23,7 @@ export function registerHoverProvider(context: vscode.ExtensionContext, store: C
             const markdown = new vscode.MarkdownString();
             markdown.appendCodeblock(cmd.syntax, 'apdl');
             markdown.appendText(cmd.summary);
-            const page = path.join(db.helpRoot, cmd.helpPage);
-            const args = encodeURIComponent(JSON.stringify([page]));
+            const args = encodeURIComponent(JSON.stringify([db.helpRoot, cmd.helpPage]));
             markdown.appendMarkdown(`\n\n[Open full help](command:${OPEN_HELP_COMMAND}?${args}) · Ansys ${db.ansysRelease}`);
             markdown.isTrusted = { enabledCommands: [OPEN_HELP_COMMAND] };
 

@@ -1,6 +1,8 @@
+import * as path from 'path';
 import * as vscode from 'vscode';
 import { CommandStore, loadDatabase } from './commandStore';
 import { AnsysInstallation, findInstallations } from './extractor/installations';
+import { showHelpPage } from './helpPanel';
 import { OPEN_HELP_COMMAND, registerHoverProvider } from './hoverProvider';
 
 const SELECT_RELEASE_COMMAND = 'apdl.selectAnsysRelease';
@@ -75,8 +77,8 @@ export function activate(context: vscode.ExtensionContext) {
                     .update(VERSION_SETTING, choice.version, vscode.ConfigurationTarget.Global);
             }
         }),
-        vscode.commands.registerCommand(OPEN_HELP_COMMAND, (page: string) =>
-            vscode.env.openExternal(vscode.Uri.file(page))),
+        vscode.commands.registerCommand(OPEN_HELP_COMMAND, (helpRoot: string, helpPage: string) =>
+            showHelpPage(helpRoot, path.join(helpRoot, helpPage))),
         vscode.workspace.onDidChangeConfiguration(e => {
             if (e.affectsConfiguration(`apdl.${VERSION_SETTING}`)) {
                 void refresh();
