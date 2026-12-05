@@ -6,6 +6,7 @@ import { registerCompletionProvider } from './completionProvider';
 import { registerFormattingProvider } from './formattingProvider';
 import { showHelpPage } from './helpPanel';
 import { OPEN_HELP_COMMAND, registerHoverProvider } from './hoverProvider';
+import { registerSemanticTokensProvider } from './semanticTokensProvider';
 import { registerSignatureHelpProvider } from './signatureHelpProvider';
 
 const SELECT_RELEASE_COMMAND = 'apdl.selectAnsysRelease';
@@ -17,6 +18,7 @@ export function activate(context: vscode.ExtensionContext) {
     registerCompletionProvider(context, store);
     registerSignatureHelpProvider(context, store);
     registerFormattingProvider(context);
+    registerSemanticTokensProvider(context, store);
 
     // Shows the release in use in the language status area while an APDL file is open.
     const status = vscode.languages.createLanguageStatusItem('apdl.ansysRelease', 'apdl');

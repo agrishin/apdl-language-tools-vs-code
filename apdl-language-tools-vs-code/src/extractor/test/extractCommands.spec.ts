@@ -7,7 +7,7 @@ import * as assert from 'node:assert/strict';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { extractCommands, parseCommandPage } from '../extractCommands';
+import { extractCommands, parseCommandPage, parseElementPage } from '../extractCommands';
 import { findInstallations, releaseName } from '../installations';
 
 function page(title: string, nameBlock: string, body = ''): string {
@@ -143,4 +143,11 @@ test('findInstallations finds releases with local help, newest first', () => {
 test('releaseName', () => {
     assert.equal(releaseName('232'), '2023 R2');
     assert.equal(releaseName('261'), '2026 R1');
+});
+
+test('element pages: name and one-line description; other pages skipped', () => {
+    const el = '<html><head><title>XSHELL9</title></head><body><h3 class="refentrytitle">XSHELL9</h3><b class="refpurpose">Sample\n shell</b></body></html>';
+    assert.deepEqual(parseElementPage(el, 'ans_elem/Hlp_E_XSHELL9.html'),
+        { name: 'XSHELL9', summary: 'Sample shell', helpPage: 'ans_elem/Hlp_E_XSHELL9.html' });
+    assert.equal(parseElementPage('<html><head><title>2.2. Summary of Element Types</title></head></html>', 'x'), undefined);
 });

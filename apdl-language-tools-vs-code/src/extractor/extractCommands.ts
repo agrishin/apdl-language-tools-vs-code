@@ -1,12 +1,12 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { HTMLElement, parse } from 'node-html-parser';
-import { ArgumentInfo, CommandDatabase, CommandInfo, SCHEMA_VERSION } from './types';
+import { ArgumentInfo, CommandDatabase, CommandInfo, ElementInfo, SCHEMA_VERSION } from './types';
 
 const MAX_DESCRIPTION = 600;
 
 /** Bump when the extractor's output changes, so cached databases are rebuilt. */
-export const EXTRACTOR_VERSION = 1;
+export const EXTRACTOR_VERSION = 2; // 2: adds element types
 
 function clean(text: string): string {
     return text.replace(/\s+/g, ' ').trim();
@@ -108,6 +108,34 @@ export function parseCommandPage(html: string, helpPage: string): CommandInfo | 
     return { name, syntax, summary, args, helpPage };
 }
 
+/** One element page (title such as SHELL181), or undefined for other pages in the element reference. */
+export function parseElementPage(html: string, helpPage: string): ElementInfo | undefined {
+    const page = parse(html);
+    const name = clean(page.querySelector('title')?.text ?? '');
+    if (!/^[A-Z]+[0-9]+$/.test(name)) {
+        return undefined;
+    }
+    return { name, summary: clean(page.querySelector('b.refpurpose')?.text ?? ''), helpPage };
+}
+
+async function extractElements(helpRoot: string): Promise<ElementInfo[]> {
+    const dir = path.join(helpRoot, 'ans_elem');
+    let files: string[];
+    try {
+        files = (await fs.promises.readdir(dir)).filter(f => /^Hlp_E_.*\.html$/i.test(f)).sort();
+    } catch {
+        return []; // element reference not installed
+    }
+    const elements: ElementInfo[] = [];
+    for (const file of files) {
+        const element = parseElementPage(await fs.promises.readFile(path.join(dir, file), 'utf8'), `ans_elem/${file}`);
+        if (element) {
+            elements.push(element);
+        }
+    }
+    return elements;
+}
+
 /**
  * Builds the commands database from a help folder (<install>/commonfiles/help/en-us/help).
  * Asynchronous so that a full extraction (about 10 s) does not block the editor.
@@ -135,5 +163,7 @@ export async function extractCommands(
         }
     }
 
-    return { schemaVersion: SCHEMA_VERSION, ansysRelease, helpRoot, commands };
+    const elements = await extractElements(helpRoot);
+    onProgress?.(1);
+    return { schemaVersion: SCHEMA_VERSION, ansysRelease, helpRoot, commands, elements };
 }

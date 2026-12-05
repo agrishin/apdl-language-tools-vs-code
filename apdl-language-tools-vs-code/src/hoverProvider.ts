@@ -15,15 +15,25 @@ export function registerHoverProvider(context: vscode.ExtensionContext, store: C
             if (!range || !db) {
                 return undefined;
             }
-            const cmd = store.lookup(document.getText(range));
-            if (!cmd) {
+            const word = document.getText(range);
+            const markdown = new vscode.MarkdownString();
+            let helpPage: string;
+            const element = store.lookupElement(word);
+            const cmd = element ? undefined : store.lookup(word);
+            if (element) {
+                markdown.appendMarkdown(`**${element.name}** element`);
+                if (element.summary) {
+                    markdown.appendText(`: ${element.summary}`);
+                }
+                helpPage = element.helpPage;
+            } else if (cmd) {
+                markdown.appendCodeblock(cmd.syntax, 'apdl');
+                markdown.appendText(cmd.summary);
+                helpPage = cmd.helpPage;
+            } else {
                 return undefined;
             }
-
-            const markdown = new vscode.MarkdownString();
-            markdown.appendCodeblock(cmd.syntax, 'apdl');
-            markdown.appendText(cmd.summary);
-            const args = encodeURIComponent(JSON.stringify([db.helpRoot, cmd.helpPage]));
+            const args = encodeURIComponent(JSON.stringify([db.helpRoot, helpPage]));
             markdown.appendMarkdown(`\n\n[Open full help](command:${OPEN_HELP_COMMAND}?${args}) · Ansys ${db.ansysRelease}`);
             markdown.isTrusted = { enabledCommands: [OPEN_HELP_COMMAND] };
 

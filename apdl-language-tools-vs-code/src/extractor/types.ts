@@ -23,6 +23,15 @@ export interface CommandInfo {
     helpPage: string;
 }
 
+export interface ElementInfo {
+    /** Element type name, e.g. "SHELL181". */
+    name: string;
+    /** One-line description, e.g. "4-Node Structural Shell". */
+    summary: string;
+    /** Help page relative to the help folder, e.g. "ans_elem/Hlp_E_SHELL181.html". */
+    helpPage: string;
+}
+
 export interface CommandDatabase {
     schemaVersion: number;
     /** e.g. "2026 R1" */
@@ -30,4 +39,6 @@ export interface CommandDatabase {
     /** Absolute path of <install>/commonfiles/help/en-us/help */
     helpRoot: string;
     commands: CommandInfo[];
+    /** Element types from the element reference. */
+    elements: ElementInfo[];
 }

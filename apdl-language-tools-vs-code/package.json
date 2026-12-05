@@ -52,6 +52,11 @@
           "scope": "application"
         }
       }
+    },
+    "configurationDefaults": {
+      "[apdl]": {
+        "editor.semanticHighlighting.enabled": true
+      }
     }
   },
   "scripts": {

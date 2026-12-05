@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 import { expandAbbreviation } from './apdlLine';
 import { EXTRACTOR_VERSION, extractCommands } from './extractor/extractCommands';
 import { AnsysInstallation } from './extractor/installations';
-import { CommandDatabase, CommandInfo } from './extractor/types';
+import { CommandDatabase, CommandInfo, ElementInfo } from './extractor/types';
 
 interface CacheFile {
     extractorVersion: number;
@@ -16,6 +16,11 @@ interface CacheFile {
 /** The commands database for the selected Ansys release, as the editor features see it. */
 export class CommandStore {
     private byName = new Map<string, CommandInfo>();
+    private elementsByName = new Map<string, ElementInfo>();
+    private names: ReadonlySet<string> = new Set();
+    private changed = new vscode.EventEmitter<void>();
+    /** Fires when a database is loaded or cleared. */
+    readonly onDidChange = this.changed.event;
     private db: CommandDatabase | undefined;
 
     get database(): CommandDatabase | undefined {
@@ -32,9 +37,21 @@ export class CommandStore {
         return full ? this.byName.get(full) : undefined;
     }
 
+    lookupElement(name: string): ElementInfo | undefined {
+        return this.elementsByName.get(name.toUpperCase());
+    }
+
+    /** Uppercase names of all element types, for highlighting. */
+    get elementNames(): ReadonlySet<string> {
+        return this.names;
+    }
+
     set(db: CommandDatabase | undefined): void {
         this.db = db;
         this.byName = new Map((db?.commands ?? []).map(c => [c.name.toUpperCase(), c]));
+        this.elementsByName = new Map((db?.elements ?? []).map(e => [e.name.toUpperCase(), e]));
+        this.names = new Set(this.elementsByName.keys());
+        this.changed.fire();
     }
 }
 

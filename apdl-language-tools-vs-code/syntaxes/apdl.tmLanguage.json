@@ -17,6 +17,9 @@
       "include": "#substitution"
     },
     {
+      "include": "#control-command"
+    },
+    {
       "include": "#slash-command"
     },
     {
@@ -53,11 +56,11 @@
       "match": "^[ \\t]*:[A-Za-z][A-Za-z0-9_]*"
     },
     "slash-command": {
-      "name": "keyword.control.slash.apdl",
+      "name": "support.function.slash.apdl",
       "match": "/[A-Za-z0-9_]+"
     },
     "star-command": {
-      "name": "keyword.control.star.apdl",
+      "name": "support.function.star.apdl",
       "match": "\\*[A-Za-z0-9_]+"
     },
     "command": {
@@ -68,18 +71,23 @@
           "name": "punctuation.separator.command.apdl"
         },
         "2": {
-          "name": "entity.name.function.apdl"
+          "name": "support.function.apdl"
         }
       }
     },
     "number": {
       "name": "constant.numeric.apdl",
-      "match": "\\b\\d+(\\.\\d+)?([eE][+-]?\\d+)?\\b"
+      "match": "(?<![A-Za-z0-9_.])(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?(?![A-Za-z0-9_])"
     },
     "comment-command": {
       "comment": "Legacy comment commands: /COM and C*** turn the rest of the line into a comment.",
       "name": "comment.line.command.apdl",
       "match": "(?i)^[ \\t]*(/com\\b|c\\*\\*\\*).*$"
+    },
+    "control-command": {
+      "comment": "Control flow: *DO/*DOWHILE/*ENDDO, *IF/*ELSEIF/*ELSE/*ENDIF, *CREATE/*END, *GO, *CYCLE, *EXIT, *RETURN, *REPEAT, *PYTHON/*ENDPY.",
+      "name": "keyword.control.apdl",
+      "match": "(?i)\\*(do(wh\\w*)?|if|else\\w*|end\\w*|crea\\w*|go|cycl\\w*|exit|retu\\w*|repe\\w*|pyth\\w*)\\b"
     }
   }
 }
