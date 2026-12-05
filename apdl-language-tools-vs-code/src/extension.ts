@@ -2,8 +2,10 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { CommandStore, loadDatabase } from './commandStore';
 import { AnsysInstallation, findInstallations } from './extractor/installations';
+import { registerCompletionProvider } from './completionProvider';
 import { showHelpPage } from './helpPanel';
 import { OPEN_HELP_COMMAND, registerHoverProvider } from './hoverProvider';
+import { registerSignatureHelpProvider } from './signatureHelpProvider';
 
 const SELECT_RELEASE_COMMAND = 'apdl.selectAnsysRelease';
 const VERSION_SETTING = 'ansysVersion'; // apdl.ansysVersion, e.g. "261"; empty = newest installed
@@ -11,6 +13,8 @@ const VERSION_SETTING = 'ansysVersion'; // apdl.ansysVersion, e.g. "261"; empty 
 export function activate(context: vscode.ExtensionContext) {
     const store = new CommandStore();
     registerHoverProvider(context, store);
+    registerCompletionProvider(context, store);
+    registerSignatureHelpProvider(context, store);
 
     // Shows the release in use in the language status area while an APDL file is open.
     const status = vscode.languages.createLanguageStatusItem('apdl.ansysRelease', 'apdl');
