@@ -2,13 +2,20 @@
     "comments": {
         "lineComment": "!"
     },
-
     "brackets": [
-        ["(", ")"],
-        ["[", "]"],
-        ["{", "}"]
+        [
+            "(",
+            ")"
+        ],
+        [
+            "[",
+            "]"
+        ],
+        [
+            "{",
+            "}"
+        ]
     ],
-
     "autoClosingPairs": [
         {
             "open": "(",
@@ -18,5 +25,15 @@
             "open": "[",
             "close": "]"
         }
-    ]
+    ],
+    "indentationRules": {
+        "increaseIndentPattern": {
+            "pattern": "^\\s*(\\*(do|dowh\\w*|else\\w*|crea\\w*)\\b.*|\\*if\\b.*,\\s*then\\s*(!.*)?)$",
+            "flags": "i"
+        },
+        "decreaseIndentPattern": {
+            "pattern": "^\\s*\\*(end(?!p)\\w*|else\\w*)\\b",
+            "flags": "i"
+        }
+    }
 }

@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
+import { expandAbbreviation } from './apdlLine';
 import { EXTRACTOR_VERSION, extractCommands } from './extractor/extractCommands';
 import { AnsysInstallation } from './extractor/installations';
 import { CommandDatabase, CommandInfo } from './extractor/types';
@@ -21,8 +22,14 @@ export class CommandStore {
         return this.db;
     }
 
+    /** By exact name, or by an abbreviation MAPDL accepts (FINI for FINISH). */
     lookup(name: string): CommandInfo | undefined {
-        return this.byName.get(name.toUpperCase());
+        const exact = this.byName.get(name.toUpperCase());
+        if (exact) {
+            return exact;
+        }
+        const full = expandAbbreviation(name, this.byName.keys());
+        return full ? this.byName.get(full) : undefined;
     }
 
     set(db: CommandDatabase | undefined): void {

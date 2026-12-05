@@ -1,7 +1,7 @@
 // Run with: npm run test:extractor
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
-import { argumentPosition, commandPrefix, matchCase } from '../../apdlLine';
+import { argumentPosition, commandPrefix, expandAbbreviation, matchCase } from '../../apdlLine';
 
 test('commandPrefix: at the start of a statement', () => {
     assert.deepEqual(commandPrefix(''), { start: 0, prefix: '' });
@@ -42,4 +42,14 @@ test('matchCase', () => {
     assert.equal(matchCase('/PREP7', '/pr'), '/prep7');
     assert.equal(matchCase('KSEL', 'Ks'), 'KSEL');
     assert.equal(matchCase('*GET', '*'), '*GET');
+});
+
+test('expandAbbreviation: first four characters, unique matches only', () => {
+    const names = ['FINISH', 'FILE', 'FILEAUX2', '/POST1', '/POST26', '*VWRITE', 'NSUBST', 'NSEL'];
+    assert.equal(expandAbbreviation('fini', names), 'FINISH');
+    assert.equal(expandAbbreviation('*vwri', names), '*VWRITE');
+    assert.equal(expandAbbreviation('NSUBS', names), 'NSUBST');
+    assert.equal(expandAbbreviation('/POST', names), undefined); // ambiguous
+    assert.equal(expandAbbreviation('FIN', names), undefined);   // shorter than four
+    assert.equal(expandAbbreviation('XYZW', names), undefined);
 });

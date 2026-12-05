@@ -82,3 +82,27 @@ export function matchCase(name: string, typed: string): string {
     const letters = typed.replace(/[^A-Za-z]/g, '');
     return letters && letters === letters.toLowerCase() ? name.toLowerCase() : name;
 }
+
+/**
+ * MAPDL accepts a command shortened to its first four characters (not
+ * counting a leading / or *), e.g. FINI for FINISH. Returns the full name
+ * when exactly one command starts with the word, otherwise undefined.
+ * `names` must be uppercase.
+ */
+export function expandAbbreviation(word: string, names: Iterable<string>): string | undefined {
+    const upper = word.toUpperCase();
+    const prefixLength = /^[\/*~]/.test(upper) ? 1 : 0;
+    if (upper.length - prefixLength < 4) {
+        return undefined;
+    }
+    let found: string | undefined;
+    for (const name of names) {
+        if (name.startsWith(upper)) {
+            if (found) {
+                return undefined; // ambiguous, e.g. /POST for /POST1 and /POST26
+            }
+            found = name;
+        }
+    }
+    return found;
+}
