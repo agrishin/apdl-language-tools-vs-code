@@ -5,6 +5,9 @@ import { ArgumentInfo, CommandDatabase, CommandInfo, SCHEMA_VERSION } from './ty
 
 const MAX_DESCRIPTION = 600;
 
+/** Bump when the extractor's output changes, so cached databases are rebuilt. */
+export const EXTRACTOR_VERSION = 1;
+
 function clean(text: string): string {
     return text.replace(/\s+/g, ' ').trim();
 }
@@ -105,15 +108,26 @@ export function parseCommandPage(html: string, helpPage: string): CommandInfo | 
     return { name, syntax, summary, args, helpPage };
 }
 
-/** Builds the commands database from a help folder (<install>/commonfiles/help/en-us/help). */
-export function extractCommands(helpRoot: string, ansysRelease: string): CommandDatabase {
+/**
+ * Builds the commands database from a help folder (<install>/commonfiles/help/en-us/help).
+ * Asynchronous so that a full extraction (about 10 s) does not block the editor.
+ * onProgress receives the fraction done, 0 to 1.
+ */
+export async function extractCommands(
+    helpRoot: string,
+    ansysRelease: string,
+    onProgress?: (fraction: number) => void,
+): Promise<CommandDatabase> {
     const cmdDir = path.join(helpRoot, 'ans_cmd');
-    const files = fs.readdirSync(cmdDir).filter(f => /^Hlp_C_.*\.html$/i.test(f)).sort();
+    const files = (await fs.promises.readdir(cmdDir)).filter(f => /^Hlp_C_.*\.html$/i.test(f)).sort();
 
     const commands: CommandInfo[] = [];
     const seen = new Set<string>();
-    for (const file of files) {
-        const html = fs.readFileSync(path.join(cmdDir, file), 'utf8');
+    for (const [i, file] of files.entries()) {
+        if (i % 50 === 0) {
+            onProgress?.(i / files.length);
+        }
+        const html = await fs.promises.readFile(path.join(cmdDir, file), 'utf8');
         const command = parseCommandPage(html, `ans_cmd/${file}`);
         if (command && !seen.has(command.name.toUpperCase())) {
             seen.add(command.name.toUpperCase());

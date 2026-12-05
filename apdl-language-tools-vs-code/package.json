@@ -32,7 +32,27 @@
         "scopeName": "source.apdl",
         "path": "./syntaxes/apdl.tmLanguage.json"
       }
-    ]
+    ],
+    "commands": [
+      {
+        "command": "apdl.selectAnsysRelease",
+        "title": "Select Ansys Release",
+        "category": "APDL"
+      }
+    ],
+    "configuration": {
+      "title": "APDL",
+      "properties": {
+        "apdl.ansysVersion": {
+          "type": "string",
+          "default": "",
+          "pattern": "^(\\d{3})?$",
+          "patternErrorMessage": "Use the 3-digit folder version, e.g. 261 for 2026 R1.",
+          "markdownDescription": "Ansys release whose local help is used for command help, as its 3-digit folder version (for example `261` for 2026 R1). Leave empty to use the newest release with local help installed. Use **APDL: Select Ansys Release** to pick from the releases found.",
+          "scope": "application"
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",

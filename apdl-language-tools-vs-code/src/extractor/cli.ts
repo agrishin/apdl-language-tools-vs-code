@@ -30,16 +30,23 @@ function pick(arg: string | undefined): AnsysInstallation {
     return found[0];
 }
 
-const install = pick(process.argv[2]);
-const started = Date.now();
-const db = extractCommands(install.helpRoot, install.release);
+async function main(): Promise<void> {
+    const install = pick(process.argv[2]);
+    const started = Date.now();
+    const db = await extractCommands(install.helpRoot, install.release);
 
-const missing = db.commands.flatMap(c => c.args).filter(a => a.name !== '--' && !a.description).length;
-const outDir = path.join(__dirname, '..', '..', 'generated');
-fs.mkdirSync(outDir, { recursive: true });
-const outFile = path.join(outDir, `commands-v${install.version}.json`);
-fs.writeFileSync(outFile, JSON.stringify(db, null, 2));
+    const missing = db.commands.flatMap(c => c.args).filter(a => a.name !== '--' && !a.description).length;
+    const outDir = path.join(__dirname, '..', '..', 'generated');
+    fs.mkdirSync(outDir, { recursive: true });
+    const outFile = path.join(outDir, `commands-v${install.version}.json`);
+    fs.writeFileSync(outFile, JSON.stringify(db, null, 2));
 
-console.log(`${install.release}: ${db.commands.length} commands, ${missing} arguments without a description, ` +
-    `${Date.now() - started} ms`);
-console.log(`wrote ${outFile}`);
+    console.log(`${install.release}: ${db.commands.length} commands, ${missing} arguments without a description, ` +
+        `${Date.now() - started} ms`);
+    console.log(`wrote ${outFile}`);
+}
+
+main().catch(err => {
+    console.error(err instanceof Error ? err.message : err);
+    process.exit(1);
+});

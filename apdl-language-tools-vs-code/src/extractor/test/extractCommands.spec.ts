@@ -114,14 +114,14 @@ function fakeInstall(root: string, version: string, pages: Record<string, string
     return installDir;
 }
 
-test('extractCommands reads a help folder', () => {
+test('extractCommands reads a help folder', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'apdl-'));
     const installDir = fakeInstall(root, '261', {
         'Hlp_C_XPT.html': XPT, 'Hlp_C_XTAB.html': XTAB, 'Hlp_C_XGO_sl.html': XGO,
         'Hlp_C_CH2_1.html': CHAPTER, 'Hlp_A_TOC.html': CHAPTER,
     });
     const helpRoot = path.join(installDir, 'commonfiles', 'help', 'en-us', 'help');
-    const db = extractCommands(helpRoot, '2026 R1');
+    const db = await extractCommands(helpRoot, '2026 R1');
     assert.equal(db.schemaVersion, 1);
     assert.equal(db.ansysRelease, '2026 R1');
     assert.deepEqual(db.commands.map(c => c.name).sort(), ['*XTAB', '/XGO', 'XPT']);
