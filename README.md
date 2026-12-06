@@ -28,6 +28,29 @@ Files ending in `.mac`, `.apdl`, `.dat` and `.inp` open as APDL automatically, s
 
 The extension looks for Ansys under `C:\Program Files\ANSYS Inc` (and `/ansys_inc` or `/usr/ansys_inc` on Linux), and in the `AWP_ROOTxxx` environment variables the Ansys installer sets. Releases installed elsewhere are found through those variables.
 
+## Installation
+
+APDL Language Tools is not on the VS Code Marketplace yet. Install it from the `.vsix` file:
+
+1. Download the latest `apdl-language-tools-<version>.vsix` from the [Releases page](https://github.com/agrishin/apdl-language-tools-vs-code/releases/latest) (under **Assets**).
+2. In VS Code, open the **Extensions** view (Ctrl+Shift+X).
+3. Click the **…** menu at the top of the Extensions view and choose **Install from VSIX…**.
+4. Select the file you downloaded. VS Code confirms when the extension is installed.
+
+You can also install it from a terminal:
+
+    code --install-extension apdl-language-tools-<version>.vsix
+
+**First use:** open an APDL file (`.mac`, `.apdl`, `.dat` or `.inp`). The first time, the extension reads your local Ansys help, which takes about 15 seconds and shows a progress notification. After that it starts instantly. Hover help, completion and argument hints need an Ansys release with local help installed; see Requirements.
+
+**Updating:** download the newer `.vsix` and install it the same way. It replaces the old version.
+
+**Uninstalling:** in the Extensions view, find **APDL Language Tools** and choose **Uninstall**.
+
+**If `.mac` files still look different:** another APDL extension may be claiming them. Disable it in the Extensions view, or click the language name at the right of the status bar and choose **APDL**.
+
+**Feedback:** please report problems and ideas under [Issues](https://github.com/agrishin/apdl-language-tools-vs-code/issues). For problems with highlighting or formatting, include the Ansys release, your VS Code version, and the few lines of APDL that misbehave.
+
 ## Getting started
 
 1. Open an APDL file (`.mac` or `.apdl`).
