@@ -1,13 +1,32 @@
 {
   "name": "apdl-language-tools",
-  "displayName": "APDL Tools",
-  "description": "VS Code language support for ANSYS APDL",
-  "version": "0.0.1",
+  "displayName": "APDL Language Tools",
+  "description": "Ansys APDL support: highlighting, hover help from your local Ansys help, completion, argument hints, auto-indent and formatting.",
+  "version": "0.1.0",
+  "publisher": "padt",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/agrishin/apdl-language-tools-vs-code"
+  },
+  "bugs": {
+    "url": "https://github.com/agrishin/apdl-language-tools-vs-code/issues"
+  },
+  "keywords": [
+    "ansys",
+    "apdl",
+    "mapdl",
+    "mechanical apdl",
+    "fea",
+    "finite element"
+  ],
   "engines": {
     "vscode": "^1.85.0"
   },
   "categories": [
-    "Programming Languages"
+    "Programming Languages",
+    "Formatters"
   ],
   "activationEvents": [],
   "main": "./out/extension.js",
@@ -67,7 +86,8 @@
     "lint": "eslint src",
     "test": "vscode-test",
     "test:extractor": "npm run compile && node --test \"out/extractor/test/*.spec.js\"",
-    "extract": "npm run compile && node out/extractor/cli.js"
+    "extract": "npm run compile && node out/extractor/cli.js",
+    "package": "vsce package"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
@@ -75,6 +95,7 @@
     "@types/vscode": "1.85.0",
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.0.0",
+    "@vscode/vsce": "^4.1.1",
     "eslint": "^10.5.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.61.1"

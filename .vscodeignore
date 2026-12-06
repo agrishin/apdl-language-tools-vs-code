@@ -1,0 +1,17 @@
+# Files left out of the packaged extension (.vsix)
+.vscode/**
+.vscode-test/**
+src/**
+testing/**
+generated/**
+out/test/**
+out/extractor/test/**
+out/extractor/cli.js
+.gitignore
+.yarnrc
+**/tsconfig.json
+**/eslint.config.mjs
+**/*.map
+**/*.ts
+**/.vscode-test.*
+**/*.patch
