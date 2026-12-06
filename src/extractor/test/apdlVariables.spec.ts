@@ -58,3 +58,7 @@ test('element type names are found in arguments, any case', () => {
     assert.deepEqual(tokens.map(t => `${t.line}:${t.kind}:${lines[t.line].substr(t.start, t.length)}`),
         ['0:element:shell181', '1:element:MASS21']);
 });
+
+test('*BLOCK data is not searched for variables', () => {
+    assert.deepEqual(found('e = 1\nnblock,3,,1\n(1i9,3e20.9e3)\n        1     1.0E+00 e\nk,1,e'), ['0:e*', '4:e']);
+});

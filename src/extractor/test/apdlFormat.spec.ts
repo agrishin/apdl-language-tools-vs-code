@@ -79,3 +79,18 @@ test('$-separated statements on one line', () => {
 test('extra closers never indent below zero; strings with ! and $ are safe', () => {
     assert.equal(fmt("*ENDIF\n/TITLE,'a ! b $ *DO'\nk,1"), "*ENDIF\n/TITLE,'a ! b $ *DO'\nk,1");
 });
+
+test('data after NBLOCK, EBLOCK and CMBLOCK keeps its fixed columns', () => {
+    const data = [
+        'nblock,3,,2',
+        '(1i9,3e20.9e3)',
+        '        1     1.000000000E+00     0.000000000E+00     0.000000000E+00',
+        '        2     2.000000000E+00     0.000000000E+00     0.000000000E+00',
+        '-1',
+        'CMBLOCK,TOP,NODE,      2',
+        '(8i10)',
+        '         1         2',
+    ];
+    assert.equal(fmt(['*IF,a,EQ,1,THEN', ...data, 'k,1', '*ENDIF'].join('\n')),
+        ['*IF,a,EQ,1,THEN', '  nblock,3,,2', ...data.slice(1, 5), '  CMBLOCK,TOP,NODE,      2', ...data.slice(6), '  k,1', '*ENDIF'].join('\n'));
+});

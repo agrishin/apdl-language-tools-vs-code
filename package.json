@@ -2,7 +2,7 @@
   "name": "apdl-language-tools",
   "displayName": "APDL Language Tools",
   "description": "Ansys APDL support: highlighting, hover help from your local Ansys help, completion, argument hints, auto-indent and formatting.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "padt",
   "license": "MIT",
   "icon": "images/icon.png",
@@ -40,7 +40,9 @@
         ],
         "extensions": [
           ".mac",
-          ".apdl"
+          ".apdl",
+          ".dat",
+          ".inp"
         ],
         "configuration": "./language/apdl-language-configuration.json"
       }

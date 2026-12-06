@@ -6,7 +6,9 @@
 // parameter (*SET, *DIM, *GET, *DO, ...). Every later or earlier use of that
 // name in code, and inside %name% substitutions in strings, is reported.
 // Comments, /COM and C*** lines, *PYTHON blocks and the format lines after
-// *VWRITE/*VREAD/*MWRITE/*MSG are skipped.
+// *VWRITE/*VREAD/*MWRITE/*MSG, and the data after *BLOCK commands are skipped.
+
+import { ENDS_DATA_BLOCK } from './apdlFormat';
 
 export interface VariableToken {
     line: number;
@@ -118,7 +120,15 @@ function codeLines(lines: string[]): boolean[] {
     const code: boolean[] = [];
     let inPython = false;
     let keepNext = 0;
+    let inData = false;
     for (const line of lines) {
+        if (inData) {
+            if (!ENDS_DATA_BLOCK.test(line)) {
+                code.push(false);
+                continue;
+            }
+            inData = false;
+        }
         const text = line.trim();
         const cmd = text.split(/[,\s$!]/, 1)[0].toUpperCase();
         if (inPython) {
@@ -136,7 +146,9 @@ function codeLines(lines: string[]): boolean[] {
             continue;
         }
         code.push(true);
-        if (/^\*PYTH\w*$/.test(cmd)) {
+        if (/^[A-Z]+BLOCK$/.test(cmd)) {
+            inData = true;
+        } else if (/^\*PYTH\w*$/.test(cmd)) {
             inPython = true;
         } else if (/^\*(VWRI\w*|VREA\w*|MWRI\w*|MSG)$/.test(cmd)) {
             keepNext = 1;

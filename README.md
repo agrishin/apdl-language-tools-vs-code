@@ -17,7 +17,9 @@ Command help comes from the **local Ansys help on your own machine**, so it alwa
 | Completion | Command names as you type | Yes |
 | Argument hints | The command's arguments, with the one you are typing highlighted and described | Yes |
 
-Files ending in `.mac` and `.apdl` open as APDL automatically.
+Files ending in `.mac`, `.apdl`, `.dat` and `.inp` open as APDL automatically, so Workbench input files (`ds.dat`) and scripts based on them work straight away.
+
+**Using `.inp` or `.dat` for something else?** Other tools use these extensions too (Abaqus uses `.inp`, for example). To open them in another language instead, add a file association to your user settings, for example `"files.associations": { "*.inp": "abaqus" }`, using the language ID of the other extension, or `"plaintext"`. You can also change the language of a single open file by clicking the language name ("APDL") at the right of the status bar.
 
 ## Requirements
 
@@ -42,7 +44,8 @@ The extension looks for Ansys under `C:\Program Files\ANSYS Inc` (and `/ansys_in
 - **Format Document** (Shift+Alt+F, or right-click → Format Document) re-indents control blocks using your editor's indent setting. It changes only the spaces at the start of lines, and it never touches:
   - the Python between `*PYTHON` and `*ENDPY`, where indentation has meaning;
   - the format lines after `*VWRITE`, `*VREAD`, `*MWRITE` and `*MSG`, where spaces can change the output;
-  - `:label` lines.
+  - `:label` lines;
+  - the fixed-format data after `NBLOCK`, `EBLOCK`, `CMBLOCK` and other `…BLOCK` commands, as found in Workbench `.dat` files.
 
 ## Choosing the Ansys release
 
@@ -109,6 +112,7 @@ Open your user settings file (Ctrl+Shift+P → **Preferences: Open User Settings
 - A few collapsible sections in the help pages don't expand in the panel.
 - If you define a variable that has the same name as a label used in an argument (for example a variable `x` and `NSEL,S,LOC,X`), that label is also coloured as a variable.
 - About 3.5% of command arguments have no description in hover and hints, usually because their meaning depends on another argument. **Open full help** always shows the complete page.
+- In very large files (over 500,000 lines, such as some Workbench `.dat` files), variables are not highlighted, to keep typing responsive. Everything else works.
 - Linux install locations are supported but have not been tested yet.
 
 ## Feedback and development

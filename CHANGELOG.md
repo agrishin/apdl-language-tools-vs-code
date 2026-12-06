@@ -2,6 +2,12 @@
 
 All notable changes to APDL Language Tools are recorded here.
 
+## 0.1.1
+
+- `.dat` and `.inp` files now open as APDL, including Workbench input files such as `ds.dat`.
+- Format Document leaves the fixed-format data after `NBLOCK`, `EBLOCK`, `CMBLOCK` and other `…BLOCK` commands untouched. Previously it removed the leading spaces from those lines, which would shift their columns.
+- Data blocks are skipped when looking for variables, so large `.dat` files stay responsive; files over 500,000 lines are not searched for variables.
+
 ## 0.1.0
 
 First release for testers.

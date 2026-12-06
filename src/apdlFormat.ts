@@ -9,12 +9,17 @@
 //   - the format line after *VWRITE, *VREAD, *MWRITE and *MSG (and *MSG
 //     continuation lines ending in &), where spaces can be significant
 //   - :label lines
+//   - data after NBLOCK, EBLOCK, CMBLOCK and other *BLOCK commands (fixed-format
+//     columns), up to the next line that starts with a command, comment or label
 
 const OPENS = /^\*(DO|DOWH\w*|ELSE\w*|CREA\w*)$/;   // *DO, but not *DOT
 const CLOSES = /^\*(END(?!P)\w*|ELSE\w*)$/;         // *ENDDO, *ENDIF, *END; not *ENDPY
 const PYTHON_START = /^\*PYTH\w*$/;
 const PYTHON_END = /^\*ENDP\w*$/;
 const FORMAT_LINE_FOLLOWS = /^\*(VWRI\w*|VREA\w*|MWRI\w*|MSG)$/;
+const DATA_BLOCK = /^[A-Z]+BLOCK$/;                 // NBLOCK, EBLOCK, CMBLOCK, ...
+/** A line that ends a data block: it starts with a command, comment or label, not with data. */
+export const ENDS_DATA_BLOCK = /^\s*[A-Za-z\/*!:~]/;
 
 /** The statements on a line (split at $ outside strings), without any trailing comment. */
 function statements(line: string): string[] {
@@ -53,12 +58,20 @@ export function formatApdl(lines: string[], unit: string): string[] {
     let level = 0;
     let inPython = false;
     let keepNext = 0; // format lines still to leave alone
+    let inData = false; // inside a *BLOCK's fixed-format data
 
     for (const line of lines) {
         const text = line.trim();
         const stmts = statements(text);
         const first = stmts.length > 0 ? commandOf(stmts[0]) : '';
 
+        if (inData) {
+            if (!ENDS_DATA_BLOCK.test(line)) {
+                out.push(line);
+                continue;
+            }
+            inData = false;
+        }
         if (inPython) {
             if (PYTHON_END.test(first)) {
                 inPython = false;
@@ -102,7 +115,9 @@ export function formatApdl(lines: string[], unit: string): string[] {
         });
 
         const last = stmts.length > 0 ? commandOf(stmts[stmts.length - 1]) : '';
-        if (PYTHON_START.test(last)) {
+        if (DATA_BLOCK.test(last)) {
+            inData = true;
+        } else if (PYTHON_START.test(last)) {
             inPython = true;
         } else if (FORMAT_LINE_FOLLOWS.test(last)) {
             keepNext = 1;
